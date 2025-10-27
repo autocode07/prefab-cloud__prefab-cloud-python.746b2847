@@ -180,9 +180,7 @@ class ConfigClient:
 
     def load_configs(self, configs, source):
         project_id = configs.config_service_pointer.project_id
-        project_env_id = configs.config_service_pointer.project_env_id
         self.config_resolver.project_env_id = project_env_id
-        starting_highwater_mark = self.config_loader.highwater_mark
 
         default_contexts = {}
         if configs.default_context and configs.default_context.contexts is not None:
