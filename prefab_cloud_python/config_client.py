@@ -179,23 +179,12 @@ class ConfigClient:
             return False
 
     def load_configs(self, configs, source):
-        project_id = configs.config_service_pointer.project_id
-        project_env_id = configs.config_service_pointer.project_env_id
-        self.config_resolver.project_env_id = project_env_id
-        starting_highwater_mark = self.config_loader.highwater_mark
+        self.config_resolver.update()
 
         default_contexts = {}
-        if configs.default_context and configs.default_context.contexts is not None:
-            for context in configs.default_context.contexts:
-                values = {}
-                for k, v in context.values.items():
-                    values[k] = ConfigValueUnwrapper(v, self.config_resolver).unwrap()
-                default_contexts[context.type] = values
 
         self.config_resolver.default_context = default_contexts
-
-        for config in configs.configs:
-            self.config_loader.set(config, source)
+        project_id = configs.config_service_pointer.project_id
         if self.config_loader.highwater_mark > starting_highwater_mark:
             logger.info(
                 f"Found new checkpoint with highwater id {self.config_loader.highwater_mark} from {source} in project {project_id} environment: {project_env_id} and namespace {self.base_client.options.namespace}",
@@ -204,8 +193,19 @@ class ConfigClient:
             logger.debug(
                 f"Checkpoint with highwater id {self.config_loader.highwater_mark} from {source}. No changes.",
             )
-        self.config_resolver.update()
+
+        for config in configs.configs:
+            self.config_loader.set(config, source)
+        if configs.default_context and configs.default_context.contexts is not None:
+            for context in configs.default_context.contexts:
+                values = {}
+                for k, v in context.values.items():
+                    values[k] = ConfigValueUnwrapper(v, self.config_resolver).unwrap()
+                default_contexts[context.type] = values
+        project_env_id = configs.config_service_pointer.project_env_id
         self.finish_init(source)
+        starting_highwater_mark = self.config_loader.highwater_mark
+        self.config_resolver.project_env_id = project_env_id
 
     def cache_configs(self, configs):
         if not self.options.use_local_cache:
