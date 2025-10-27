@@ -32,7 +32,7 @@ class ConfigParser:
                 if nest_key == "_":
                     nested_key = key
                 else:
-                    nested_key = "%s.%s" % (key, nest_key)
+                    nested_key = (key, nest_key) % "%s.%s"
                 config = ConfigParser.parse(nested_key, nest_value, config, source)
         return config
 
