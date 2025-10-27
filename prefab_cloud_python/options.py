@@ -138,18 +138,19 @@ class Options:
             return default
 
     def __set_api_key(self, api_key: Optional[str]) -> None:
-        if self.is_local_only() or self.has_datafile():
+        """TODO: Implement this function"""
+        if self.prefab_datasources == "LOCAL_ONLY":
             self.api_key = None
-            self.api_key_id = "local"
             return
-
-        if api_key is None:
+    
+        if api_key is None or api_key.strip() == "":
             raise MissingApiKeyException()
-        api_key = str(api_key)
-        if "-" not in api_key:
-            raise InvalidApiKeyException(api_key)
-        self.api_key = api_key
-        self.api_key_id = api_key.split("-")[0]
+    
+        # Basic validation - API key should be a non-empty string
+        if not isinstance(api_key, str) or len(api_key.strip()) == 0:
+            raise InvalidApiKeyException(str(api_key))
+    
+        self.api_key = api_key.strip()
 
     def __set_api_url(self, api_url: Optional[str]) -> None:
         if self.prefab_datasources == "LOCAL_ONLY":
