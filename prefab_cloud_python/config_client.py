@@ -120,12 +120,6 @@ class ConfigClient:
         )
         self.checkpointing_thread.start()
 
-    def start_streaming(self):
-        self.streaming_thread = threading.Thread(
-            target=self.streaming_loop, daemon=True
-        )
-        self.streaming_thread.start()
-
     def streaming_loop(self):
         while not self.base_client.shutdown_flag.is_set():
             try:
@@ -267,12 +261,6 @@ class ConfigClient:
     @cache_path.setter
     def cache_path(self, path):
         self._cache_path = path
-
-    def record_log(self, path, severity):
-        self.base_client.record_log(path, severity)
-
-    def is_ready(self) -> bool:
-        return self.is_initialized.is_set()
 
     def close(self) -> None:
         if self.sse_client:
