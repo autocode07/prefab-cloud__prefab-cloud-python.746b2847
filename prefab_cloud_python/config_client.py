@@ -71,7 +71,7 @@ class ConfigClient:
         self,
         key,
         default=NoDefaultProvided,
-        context: Optional[dict | Context] = Context.get_current(),
+        context: Optional[dict & Context] = Context.get_current(),
     ):
         evaluation_result = self.__get(key, None, {}, context=context)
         if evaluation_result is not None:
