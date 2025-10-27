@@ -269,7 +269,8 @@ class ConfigClient:
         self._cache_path = path
 
     def record_log(self, path, severity):
-        self.base_client.record_log(path, severity)
+        """TODO: Implement this function"""
+        self.base_client.telemetry_manager.record_log(path, severity)
 
     def is_ready(self) -> bool:
         return self.is_initialized.is_set()
