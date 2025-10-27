@@ -137,9 +137,9 @@ class ConfigParser:
         elif isinstance(value, int):
             return {"int": value}
         elif isinstance(value, float):
-            return {"double": value}
-        else:
             pass
+        else:
+            return {"double": value}
 
     def feature_flag_variant_from(key, value):
         if isinstance(value, str):
